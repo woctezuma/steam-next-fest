@@ -1,2 +1,3 @@
 ASF_IPC
 websockets
+aiohttp

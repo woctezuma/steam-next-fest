@@ -1,5 +1,13 @@
+import asyncio
+
 from src.utils import to_str
+from src.logger import setup_logger
 from ASF import IPC
+
+logger = setup_logger(__name__)
+
+MAX_RETRIES = 3
+RETRY_DELAY = 5
 
 
 def get_addlicense_command(appids):
@@ -14,17 +22,32 @@ def get_resume_command():
     return "resume"
 
 
-async def send_command(asf, cmd, verbose=True):
+async def send_command(asf, cmd, verbose=True, retries=MAX_RETRIES):
     # Reference: https://github.com/deluxghost/ASF_IPC
-    resp = await asf.Api.Command.post(body={"Command": cmd})
+    for attempt in range(1, retries + 1):
+        try:
+            resp = await asf.Api.Command.post(body={"Command": cmd})
 
-    if verbose:
-        if resp.success:
-            print(resp.result)
-        else:
-            print(f"Error: {resp.message}")
+            if verbose:
+                if resp.success:
+                    logger.info(resp.result)
+                else:
+                    logger.error("Error: %s (attempt %d/%d)", resp.message, attempt, retries)
 
-    return resp
+            if resp.success:
+                return resp
+
+            if attempt < retries:
+                logger.warning("Retrying in %d seconds...", RETRY_DELAY)
+                await asyncio.sleep(RETRY_DELAY)
+
+        except Exception as e:
+            logger.exception("Exception on attempt %d/%d: %s", attempt, retries, str(e))
+            if attempt < retries:
+                await asyncio.sleep(RETRY_DELAY)
+
+    logger.error("Failed to execute command after %d attempts: %s", retries, cmd)
+    return None
 
 
 async def addlicense(asf, appids):

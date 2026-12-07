@@ -33,6 +33,8 @@ For SWP, compile the software and edit the url from `0.0.0.0` to `127.0.0.1` in 
 
 ## Usage
 
+### Basic Usage
+
 - First, run SWP.
 
 - To listen to Steam's events via WebSocket, run:
@@ -48,6 +50,68 @@ python run_SteamWebPipes.py
 ```bash
 python run_ASF_IPC.py
 ```
+
+### Scheduled Demo Playing
+
+To automatically play demos at regular intervals (default: every 30 minutes):
+
+```bash
+python run_scheduled.py
+```
+
+### Custom App IDs
+
+Set the `STEAM_DEMO_APP_IDS` environment variable to specify custom app IDs:
+
+```bash
+export STEAM_DEMO_APP_IDS="1884590,1905170,1234567"
+python run_ASF_IPC.py
+```
+
+On Windows (Command Prompt):
+
+```cmd
+set STEAM_DEMO_APP_IDS=1884590,1905170,1234567
+python run_ASF_IPC.py
+```
+
+### Progress Tracking
+
+The script automatically tracks which demos have been played in `played_demos.json`.
+Already-played demos are skipped on subsequent runs.
+
+## Features
+
+- **Logging**: All operations are logged with timestamps and severity levels.
+- **Retry Logic**: ASF commands are retried up to 3 times on failure.
+- **Progress Tracking**: Played demos are saved and skipped in future runs.
+- **Scheduling**: Option to run demos automatically at intervals.
+- **Configuration**: App IDs can be set via environment variable.
+
+## Troubleshooting
+
+### ASF Connection Issues
+
+- Ensure ASF is running and IPC is enabled (default: ON).
+- Check that the ASF IPC password is set correctly if authentication is enabled.
+- Verify network connectivity to `localhost` on the ASF IPC port.
+
+### SteamWebPipes Connection Errors
+
+- Make sure SWP is running before starting `run_SteamWebPipes.py`.
+- Verify the WebSocket URL is `ws://127.0.0.1:8181` in SWP's `settings.json`.
+- Check that the certificate (`cert.pfx`) exists in the SWP directory.
+
+### Demo Not Playing
+
+- Confirm the app ID corresponds to a valid Steam Next Fest demo.
+- Check ASF logs for errors when sending `addlicense` or `play` commands.
+- Ensure your Steam account has access to the demo.
+
+### Progress File Issues
+
+- If `played_demos.json` becomes corrupted, delete it to reset progress.
+- The file is created in the current working directory.
 
 ## References
 
