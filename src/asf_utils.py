@@ -64,8 +64,16 @@ async def resume(asf):
 
 async def add_and_play(appids):
     async with IPC() as asf:
-        await addlicense(asf, appids)
-        await play(asf, appids)
-        await resume(asf)
+        added = await addlicense(asf, appids)
+        if added is None:
+            return False
 
-    return
+        played = await play(asf, appids)
+        if played is None:
+            return False
+
+        resumed = await resume(asf)
+        if resumed is None:
+            logger.warning("Demos played, but the resume command failed")
+
+    return True
