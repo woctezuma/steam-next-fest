@@ -1,2 +1,2 @@
 def to_str(appids):
-    return [str(id) for id in appids]
+    return [str(appid) for appid in appids]
